@@ -1,12 +1,18 @@
 """Health endpoint response schemas."""
 
+from typing import Literal
+
 from pydantic import BaseModel
 
 
 class HealthResponse(BaseModel):
-    """Basic process health response."""
+    """Liveness and dependency readiness details."""
 
-    status: str
+    status: Literal["ok", "degraded"]
+    application_status: Literal["ok"]
+    database_status: Literal["ok", "unavailable"]
+    redis_status: Literal["ok", "unavailable"]
+    ready: bool
 
 
 class ApiHealthResponse(HealthResponse):

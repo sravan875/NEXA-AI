@@ -1,4 +1,16 @@
 # Migrations
 
-Reserved for database migration tooling introduced by a future feature. NEXA-01
-does not define a database schema or run migrations.
+Alembic migration scripts are stored in `versions/`; `env.py` imports the
+application's declarative metadata and configures an async PostgreSQL engine.
+
+From `backend/`, use:
+
+```powershell
+alembic upgrade head
+alembic current
+alembic history
+alembic downgrade -1
+alembic upgrade head
+```
+
+Never edit a migration that has already been applied to a shared database.

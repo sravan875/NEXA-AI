@@ -15,14 +15,14 @@ personal data features will be introduced incrementally in later milestones.
 - **Mobile:** Flutter and Dart; Riverpod, Dio, and GoRouter are planned client
   foundations.
 - **Backend:** Python 3.12, FastAPI, and Pydantic.
-- **Future data and infrastructure:** PostgreSQL, SQLAlchemy, Alembic, Redis,
-  Celery, Docker, and Terraform.
+- **Data and infrastructure:** PostgreSQL 16, async SQLAlchemy 2.x, Alembic,
+  Redis 7, Docker Compose, and Terraform for future cloud infrastructure.
 - **Future AI architecture:** LLM-based capabilities, retrieval-augmented
   generation (RAG), LangGraph orchestration, and background workers.
 
-Only the FastAPI foundation and a backend-only Docker development service are
-initialized in NEXA-01. No database, authentication, AI integration, or Flutter
-application is implemented in this milestone.
+NEXA-01 established the FastAPI foundation. NEXA-02 adds PostgreSQL, Redis,
+data models, migrations, and repositories. Authentication, AI integration, and
+the Flutter application remain future work.
 
 ## Repository structure
 
@@ -32,8 +32,11 @@ backend/                 FastAPI application, configuration, and tests
     api/                 Versioned API routes
     common/              Shared schemas and utilities
     core/                Application settings and lifecycle
+    db/                  Async PostgreSQL and Redis infrastructure
     health/              Health endpoints
-  migrations/            Reserved for future database migrations
+    models/              User, profile, and preference models
+    repositories/        Async persistence repositories
+  migrations/            Alembic async migrations
 mobile/
   README.md              Flutter SDK setup and initialization instructions
 infrastructure/
@@ -42,16 +45,14 @@ infrastructure/
   deployment/            Future deployment configuration guidance
 docs/                    Product, architecture, and development documentation
 scripts/                 Local development script guidance
-docker-compose.yml       Backend-only local development service
+docker-compose.yml       Backend, PostgreSQL, and Redis development services
 ```
 
 ## Prerequisites
 
 - Git
-- Python 3.12 (the current environment used to verify this foundation had
-  Python 3.13.5; use Python 3.12 for the project runtime)
-- Docker Engine with Docker Compose (optional, for container-based backend
-  development)
+- Python 3.12 (the current verification environment had Python 3.13.5)
+- Docker Engine with Docker Compose (for local PostgreSQL and Redis)
 - Flutter SDK and its bundled Dart SDK (required to initialize and run the
   mobile application; see [mobile/README.md](mobile/README.md))
 
@@ -63,6 +64,10 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt -r requirements-dev.txt
 Copy-Item .env.example .env
+Set-Location ..
+docker compose up -d postgres redis
+Set-Location backend
+alembic upgrade head
 python -m uvicorn app.main:app --reload
 ```
 
@@ -70,15 +75,22 @@ The API is available at `http://127.0.0.1:8000`. Health endpoints are
 `/health` and `/api/v1/health`; development OpenAPI and ReDoc are at `/docs`
 and `/redoc`.
 
-Alternatively, from the repository root, run `docker compose up --build` to
-start the backend service. This Compose configuration does not start or connect
-to a database or cache.
+To start the complete stack from the repository root, run
+`docker compose up --build -d`, then apply migrations with
+`docker compose exec backend alembic upgrade head`. Compose defaults are
+development-only examples; override `POSTGRES_PASSWORD` for shared environments
+and never reuse these values in production.
+
+See [docs/DATABASE_ARCHITECTURE.md](docs/DATABASE_ARCHITECTURE.md) for database
+setup, migrations, tests, and recovery guidance.
 
 Run backend checks from `backend/`:
 
 ```powershell
 python -m pytest
 python -m ruff check app tests
+python -m ruff format --check app tests
+python -m alembic upgrade head
 ```
 
 ## Flutter setup
@@ -98,7 +110,7 @@ request. See [docs/GIT_WORKFLOW.md](docs/GIT_WORKFLOW.md).
 ## Development roadmap
 
 1. **NEXA-01:** project structure, backend foundation, and documentation.
-2. **NEXA-02:** database architecture and persistence foundations.
+2. **NEXA-02:** PostgreSQL, Redis, models, migrations, and repositories.
 3. Subsequent branches: Flutter foundation, authentication, profile, and
    product features, each scoped and reviewed independently.
 

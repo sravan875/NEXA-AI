@@ -33,14 +33,15 @@ cross-cutting concerns.
 ### PostgreSQL data layer
 
 PostgreSQL is the planned relational persistence layer. SQLAlchemy and Alembic
-are planned for data access and schema evolution in subsequent work. NEXA-01
-does not connect to a database, define models, or create migrations.
+provide async data access and schema evolution. The NEXA-02 foundation defines
+user, profile, and preference models, PostgreSQL connection/session management,
+repositories, and the initial Alembic migration.
 
 ### Redis and background workers
 
-Redis is planned for cache and coordination use cases. Celery-based background
-workers are planned for asynchronous tasks. Neither is provisioned or
-configured in NEXA-01.
+Redis is provisioned in the local NEXA-02 Compose environment and has an async
+client used by dependency readiness checks. Caching strategies and Celery
+background workers remain future work.
 
 ### AI orchestration
 
@@ -57,8 +58,8 @@ implemented here.
 
 ## Current versus planned
 
-The current backend is a FastAPI modular foundation with root and versioned
-health endpoints. Docker Compose starts only this backend. The mobile directory
-contains SDK setup instructions because Flutter was not installed at
-initialization time. All database, cache, worker, AI, and integration
-components described above are architectural direction, not running services.
+The current backend is a FastAPI modular foundation with root liveness and
+versioned readiness endpoints. Docker Compose starts the backend, PostgreSQL,
+and Redis. The mobile directory contains SDK setup instructions because
+Flutter was not installed at initialization time. Authentication, workers, AI,
+and external integrations remain outside the current implementation.
