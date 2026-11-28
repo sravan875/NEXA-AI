@@ -23,11 +23,12 @@ async def test_postgresql_constraints_relationships_and_repository_crud(
             profiles = UserProfileRepository(session)
             preferences = UserPreferencesRepository(session)
             user = await users.create(User(email="  PERSON@EXAMPLE.COM "))
+            user_id = user.id
             profile = await profiles.create(
-                UserProfile(user_id=user.id, full_name="Nexa User")
+                UserProfile(user_id=user_id, full_name="Nexa User")
             )
             prefs = await preferences.create(
-                UserPreferences(user_id=user.id, theme="dark")
+                UserPreferences(user_id=user_id, theme="dark")
             )
 
         assert user.email == "person@example.com"
@@ -37,7 +38,7 @@ async def test_postgresql_constraints_relationships_and_repository_crud(
         async with session.begin():
             loaded = await session.scalar(
                 select(User)
-                .where(User.id == user.id)
+                .where(User.id == user_id)
                 .options(selectinload(User.profile), selectinload(User.preferences))
             )
             assert loaded is not None
@@ -58,28 +59,28 @@ async def test_postgresql_constraints_relationships_and_repository_crud(
 
         with pytest.raises(IntegrityError):
             async with session.begin():
-                await profiles.create(UserProfile(user_id=user.id))
+                await profiles.create(UserProfile(user_id=user_id))
 
         with pytest.raises(IntegrityError):
             async with session.begin():
-                await preferences.create(UserPreferences(user_id=user.id))
+                await preferences.create(UserPreferences(user_id=user_id))
 
         async with session.begin():
-            loaded = await users.get_by_id(user.id)
+            loaded = await users.get_by_id(user_id)
             assert loaded is not None
             await users.delete(loaded)
 
         remaining_users = await session.scalar(
-            select(func.count()).select_from(User).where(User.id == user.id)
+            select(func.count()).select_from(User).where(User.id == user_id)
         )
         remaining_profiles = await session.scalar(
             select(func.count())
             .select_from(UserProfile)
-            .where(UserProfile.user_id == user.id)
+            .where(UserProfile.user_id == user_id)
         )
         remaining_preferences = await session.scalar(
             select(func.count())
             .select_from(UserPreferences)
-            .where(UserPreferences.user_id == user.id)
+            .where(UserPreferences.user_id == user_id)
         )
         assert remaining_users == remaining_profiles == remaining_preferences == 0
