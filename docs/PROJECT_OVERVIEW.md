@@ -21,12 +21,14 @@ intelligence and integrations as the product develops.
 
 - Flutter and Dart for the mobile client.
 - Python 3.12, FastAPI, and Pydantic for the backend.
-- PostgreSQL and Redis for future persistence and caching needs.
+- PostgreSQL 16, async SQLAlchemy, Alembic, and Redis 7 for persistence and
+  dependency readiness.
 - Background workers for future asynchronous work.
 - LLM, RAG, and LangGraph-based orchestration for future AI features.
 - Docker for local development; Terraform and deployment configuration are
   reserved for later infrastructure milestones.
 
-NEXA-01 initializes the FastAPI service, a basic health API, repository
-conventions, and documentation. No mobile app, database, authentication, or AI
-integration is included.
+NEXA-01 initializes the FastAPI service, health API, repository conventions,
+and documentation. NEXA-02 adds database models and migrations, async
+repositories, PostgreSQL, and Redis readiness. No mobile app, authentication,
+or AI integration is included.
